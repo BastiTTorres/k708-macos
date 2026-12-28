@@ -11,8 +11,9 @@ concurrency:
 
 jobs:
   # Sin teclado: los tests usan uno simulado y nada de aquí abre un dispositivo HID.
-  test:
-    name: Tests
+  # Un solo trabajo, porque las máquinas macOS de GitHub escasean y cada trabajo espera la suya.
+  ci:
+    name: Tests y compilación
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -20,16 +21,8 @@ jobs:
         with:
           persist-credentials: false
       - run: swift --version
-      - run: make test
-
-  build:
-    name: Compilación
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - name: Tests
+        run: make test
       - name: Herramienta de terminal
         run: make build
       - name: Prototipo en C
