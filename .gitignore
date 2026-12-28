@@ -1,0 +1,9 @@
+/k708probe
+/build/
+/dist/
+/.build/
+.DS_Store
+# Locales: imágenes de terceros, editor e instrucciones de trabajo.
+/imagenes/
+/.vscode/
+/CLAUDE.md
