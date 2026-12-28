@@ -1,46 +1,50 @@
-# K708 para macOS
+# K708 for macOS
 
-App nativa para poner **imágenes y GIF en la pantalla del Redragon K708 Pro** (`320f:511b`) desde un Mac, sin Windows.
+**English** · [Español](README.es.md)
 
-*Native macOS app to upload pictures and animated GIFs to the Redragon K708 Pro keyboard screen. The interface and the
-docs are in Spanish.*
+Native macOS app that puts **pictures and animated GIFs on the screen of the Redragon K708 Pro** keyboard
+(`320f:511b`), no Windows needed.
 
-![Ventana de la app con vista previa y galería](docs/captura.png)
+![App window with the preview and the gallery](docs/captura.png)
 
-- Vista previa animada, con los colores y el tamaño reales de la pantalla (240 × 135).
-- Cuatro encuadres, incluido el recorte automático de bordes vacíos, y color de fondo.
-- Galería para volver a una imagen anterior con un clic.
-- También hay una herramienta de terminal.
+- Animated preview with the real size and colours of the screen (240 × 135).
+- Four ways to fit the image, including automatic trimming of empty borders, plus a background colour.
+- Gallery to go back to an earlier image with one click.
+- A command-line tool is included too.
 
-## Antes de usarla
+The app, the command-line tool and the technical notes are in Spanish. This page gives the Spanish label of each button
+you need.
 
-> **Proyecto experimental y no oficial, sin relación con Redragon. Úsalo bajo tu responsabilidad.**
+## Before you use it
 
-- **La imagen que hay en el teclado se pierde** al subir otra. No se conoce forma de leerla ni de respaldarla.
-- Solo se ha probado en **un teclado**, con firmware 1.03 y por cable. Se han comprobado GIF de hasta 59 frames,
-  el máximo que admite la app.
-- Subir una imagen también cambia los ajustes de pantalla y **pone en hora el reloj del teclado**.
-- Se guarda una copia de los ajustes, pero **el programa no puede restaurarla**: sirve solo como registro.
-- Una subida interrumpida puede dejar la pantalla a medias. No desconectes el cable mientras dura.
-- No se sabe si la imagen se guarda en memoria flash, así que conviene no subir imágenes sin necesidad.
-- No envía comandos de firmware ni de asignación de teclas.
+> **Experimental, unofficial project, not affiliated with Redragon. Use it at your own risk.**
 
-## Instalación
+- **The image currently on the keyboard is lost** when you upload another one. There is no known way to read it or back
+  it up.
+- It has only been tested on **one keyboard**, with firmware 1.03, over the cable. GIFs of up to 59 frames, the app's
+  maximum, have been tested.
+- Uploading an image also changes the screen settings and **sets the keyboard's clock**.
+- A copy of the settings is saved, but **the program cannot restore it**: it is only a record.
+- An interrupted upload can leave the screen half written. Do not unplug the cable while it runs.
+- It is not known whether the image is stored in flash memory, so avoid unnecessary uploads.
+- It sends no firmware or key-mapping commands.
 
-La app está compilada para macOS 13 o posterior, pero solo se ha probado en macOS 26 con Apple Silicon.
+## Installation
 
-### Descargar (Apple Silicon)
+The app is built for macOS 13 or later, but it has only been tested on macOS 26 with Apple Silicon.
 
-1. Baja `K708-<versión>-arm64.zip` y su `.sha256` desde
+### Download (Apple Silicon)
+
+1. Get `K708-<version>-arm64.zip` and its `.sha256` from
    [Releases](https://github.com/BastiTTorres/k708-macos/releases).
-2. Comprueba la descarga con `shasum -a 256 -c K708-*-arm64.zip.sha256`, descomprime y mueve `K708.app` a Aplicaciones.
-3. Ábrela. **No está notarizada por Apple**, así que macOS la bloqueará la primera vez: ve a Ajustes del Sistema ›
-   Privacidad y seguridad y pulsa «Abrir igualmente». No hace falta desactivar Gatekeeper. Si prefieres no confiar en un
-   binario sin notarizar, compílala tú.
+2. Check the download with `shasum -a 256 -c K708-*-arm64.zip.sha256`, unzip it and move `K708.app` to Applications.
+3. Open it. **It is not notarized by Apple**, so macOS will block it the first time: go to System Settings › Privacy &
+   Security and click “Open Anyway”. You do not need to turn Gatekeeper off. If you would rather not trust a binary that
+   is not notarized, build it yourself.
 
-### Compilar
+### Build
 
-Hacen falta las Command Line Tools (`xcode-select --install`). Probado con Swift 6.3.
+You need the Command Line Tools (`xcode-select --install`). Tested with Swift 6.3.
 
 ```sh
 git clone https://github.com/BastiTTorres/k708-macos.git
@@ -49,75 +53,77 @@ make app
 open build/K708.app
 ```
 
-### Primer uso
+### First use
 
-Conecta el teclado con su cable y pon el selector 2.4G/OFF/BT en OFF. La app pedirá **Monitorización de entrada**:
-actívala y vuelve a abrirla.
+Connect the keyboard with its cable and set the 2.4G/OFF/BT switch to OFF. The app will ask for **Input Monitoring**
+(«Dar permiso…»): turn it on and open the app again.
 
-Al actualizar o recompilar, el permiso anterior deja de valer aunque **K708 siga activada en la lista**, porque la firma
-es local. Quítala con **−**, pulsa «Dar permiso…» en la app, actívala y vuelve a abrirla.
+After updating or rebuilding, the earlier permission stops working even though **K708 still looks enabled in the list**,
+because the app is signed locally. Remove it with **−**, click «Dar permiso…» in the app, turn it on and open the app
+again.
 
-Después de subir una imagen, elige la vista de imagen en el teclado con la perilla si sigue mostrando el reloj.
+Then choose a file («Elegir archivo…») and upload it («Subir al teclado…»). If the keyboard still shows the clock
+afterwards, pick the image view with the knob.
 
-## Privacidad
+## Privacy
 
-macOS agrupa el canal de la pantalla con el teclado, y por eso exige ese permiso. Al abrirlo también llegan informes de
-teclas: el programa los descarta por su identificador, borra el buffer y no los guarda ni los muestra. No abre el
-teclado en exclusiva y no usa la red.
+macOS groups the screen channel with the keyboard, which is why it requires that permission. Opening it also delivers
+key reports: the program discards them by their identifier, clears the buffer, and never stores or shows them. It does
+not open the keyboard exclusively and does not use the network.
 
-La app guarda en `~/Library/Application Support/K708` la galería y una copia de los ajustes del teclado antes de cada
-subida.
+The app keeps the gallery, and a copy of the keyboard settings from before each upload, in
+`~/Library/Application Support/K708`.
 
-## Terminal
+## Command line
 
-`read` y `upload` necesitan **Monitorización de entrada** para la app de terminal que uses. Ese permiso alcanza a todo lo
-que ejecutes en ella; puedes quitarlo al terminar.
+`read` and `upload` need **Input Monitoring** for the terminal app you use. That permission covers everything you run in
+it; you can remove it when you are done.
 
 ```sh
 swift build
-.build/debug/k708 list                                       # enumera, sin abrir el teclado
-.build/debug/k708 read --save copia.json                     # lee ajustes y batería
-.build/debug/k708 preview anim.gif vista.gif --fit trim      # vista previa, sin teclado
+.build/debug/k708 list                                       # lists devices without opening the keyboard
+.build/debug/k708 read --save backup.json                    # reads settings and battery
+.build/debug/k708 preview anim.gif preview.gif --fit trim    # preview, no keyboard needed
 
-# ESCRIBE en el teclado. La copia debe coincidir con su estado actual.
-.build/debug/k708 upload anim.gif --fit trim --background 1a1a2e --backup copia.json --confirm REEMPLAZAR
+# WRITES to the keyboard. The backup must match its current state. REEMPLAZAR means "replace".
+.build/debug/k708 upload anim.gif --fit trim --background 1a1a2e --backup backup.json --confirm REEMPLAZAR
 ```
 
-## Cómo funciona
+## How it works
 
-- Un solo paquete en vuelo, y se comprueba cada respuesta.
-- Solo un proceso puede usar el teclado a la vez.
-- Los ajustes se releen antes del comando que podría borrar la imagen.
-- Al primer error se detiene, salvo que falte la respuesta al comando que prepara la pantalla, que la app oficial tampoco
-  espera. Nunca reintenta.
+- One packet in flight at a time, and every reply is checked.
+- Only one process can use the keyboard at a time.
+- The settings are read back before the command that could erase the image.
+- It stops at the first error, except for a missing reply to the command that prepares the screen, which the official
+  app does not wait for either. It never retries.
 
-El protocolo, las pruebas y lo que sigue sin saberse están en
-[docs/plan-primera-imagen.md](docs/plan-primera-imagen.md).
+The protocol, the tests and what is still unknown are in [docs/plan-primera-imagen.md](docs/plan-primera-imagen.md) (in
+Spanish).
 
-| Carpeta | Contenido |
+| Folder | Contents |
 |---|---|
-| `Sources/K708Core` | Paquetes, ajustes, conversión de imagen y plan de subida. Sin hardware |
-| `Sources/K708HID` | Comunicación con el teclado (IOKit) |
-| `Sources/K708App` | App SwiftUI |
-| `Sources/k708` | Herramienta de terminal |
-| `capturas` | Respuestas guardadas durante las pruebas, sin información de teclas |
-| `k708probe.c` | Primer prototipo, solo de lectura |
+| `Sources/K708Core` | Packets, settings, image conversion and upload plan. No hardware access |
+| `Sources/K708HID` | Communication with the keyboard (IOKit) |
+| `Sources/K708App` | SwiftUI app |
+| `Sources/k708` | Command-line tool |
+| `capturas` | Replies saved during testing, with no key data |
+| `k708probe.c` | First prototype, read-only |
 
-`make test` ejecuta los tests, que no necesitan teclado.
+`make test` runs the tests, which do not need a keyboard.
 
-## Limitaciones actuales
+## Current limitations
 
-- Solo funciona por cable y con el modelo `320f:511b`, no con el receptor 2.4G ni por Bluetooth.
-- Hasta 59 frames. Si el GIF tiene más, se toma una muestra uniforme.
-- Un solo intervalo para toda la animación, y GIF de hasta 4096 × 4096.
-- Los `.webp` animados se ven como imagen fija.
-- No se puede leer la imagen del teclado ni restaurar los ajustes desde una copia.
-- El día de la semana del reloj no está comprobado en domingo.
-- El binario no está notarizado y es solo para Apple Silicon. En Intel no se ha probado compilarla.
+- It only works over the cable and with model `320f:511b`, not with the 2.4G receiver or Bluetooth.
+- Up to 59 frames. Longer GIFs are sampled evenly.
+- One frame interval for the whole animation, and GIFs of up to 4096 × 4096.
+- Animated `.webp` files show as a still image.
+- The image on the keyboard cannot be read, and the settings cannot be restored from a copy.
+- The clock's day of the week has not been checked on a Sunday.
+- The binary is not notarized and is for Apple Silicon only. Building on Intel has not been tested.
 
-## Licencia y créditos
+## License and credits
 
-Código bajo licencia [MIT](LICENSE).
+The code is under the [MIT](LICENSE) license.
 
-El protocolo se basa en la documentación de [PeriHub](https://github.com/hex-dump/perihub) (MIT). Las demás fuentes
-consultadas están en el registro técnico y las licencias, en [THIRD-PARTY.md](THIRD-PARTY.md).
+The protocol is based on the documentation of [PeriHub](https://github.com/hex-dump/perihub) (MIT). The other sources
+consulted are listed in the technical notes, and the licenses in [THIRD-PARTY.md](THIRD-PARTY.md).

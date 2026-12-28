@@ -1,7 +1,9 @@
 # Con solo las Command Line Tools, Swift Testing no está en la ruta de búsqueda por defecto.
 CLT = /Library/Developer/CommandLineTools/Library/Developer
+ifneq ($(findstring CommandLineTools,$(shell xcode-select -p)),)
 TESTFLAGS = -Xswiftc -F$(CLT)/Frameworks -Xlinker -F$(CLT)/Frameworks \
 	-Xlinker -rpath -Xlinker $(CLT)/Frameworks -Xlinker -rpath -Xlinker $(CLT)/usr/lib
+endif
 
 .PHONY: build test list read app dist clean
 VERSION = $(shell plutil -extract CFBundleShortVersionString raw App/Info.plist)

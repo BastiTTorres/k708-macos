@@ -24,12 +24,14 @@ import Testing
 
 /// Galería en una carpeta temporal, para no tocar la del usuario.
 @MainActor private func emptyModel() -> AppModel {
-    AppModel(galleryFolder: FileManager.default.temporaryDirectory.appendingPathComponent("k708-\(UUID())"))
+    AppModel(galleryFolder: FileManager.default.temporaryDirectory.appendingPathComponent("k708-\(UUID())"),
+             hardware: .init(state: { .disconnected }, send: { _, _ in throw K708Error("sin teclado en los tests") }))
 }
 
 @MainActor private func ready() throws -> AppModel {
     let model = emptyModel(), animation = try ScreenAnimation.testPattern()
-    model.preview = .init(animation: animation, images: try animation.frames.map { try $0.cgImage() })
+    let source = AppModel.Source(url: URL(fileURLWithPath: "/nada.gif"), name: "nada", fit: .cover, background: nil)
+    model.preview = .init(source: source, animation: animation, images: try animation.frames.map { try $0.cgImage() })
     model.keyboard = .ready(battery: 96)
     return model
 }

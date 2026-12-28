@@ -20,15 +20,32 @@ final class AppModel: ObservableObject {
         case failed(String)
     }
 
+    /// Archivo y opciones con los que se creó una vista previa.
+    struct Source: Equatable {
+        let url: URL
+        let name: String
+        let fit: ScreenImage.Fit
+        let background: ScreenImage.Colour?
+    }
+
+    /// Lo que se ve, se sube y se guarda sale siempre de aquí, no de la selección actual.
     struct Preview {
+        let source: Source
         let animation: ScreenAnimation
         let images: [CGImage]
     }
 
+    /// Acceso al teclado. Los tests lo sustituyen para no tocar el real.
+    struct Hardware {
+        var state: () -> Keyboard = AppModel.readState
+        var send: (ScreenAnimation, (Int, Int) -> Void) throws -> String? = AppModel.send
+    }
+
     @Published var keyboard = Keyboard.checking
     @Published var upload = Upload.idle
-    @Published private(set) var fileURL: URL?
     @Published var preview: Preview?
+    /// La vista previa todavía es la anterior: no se puede subir ni guardar.
+    @Published private(set) var isLoading = false
     @Published var loadError: String?
     @Published private(set) var gallery: Gallery
     @Published var galleryError: String?
@@ -39,9 +56,11 @@ final class AppModel: ObservableObject {
     var isUploading: Bool { if case .running = upload { return true } else { return false } }
 
     var canUpload: Bool {
-        guard case .ready = keyboard, preview != nil else { return false }
-        return !isUploading
+        guard case .ready = keyboard else { return false }
+        return canSave
     }
+
+    var canSave: Bool { preview != nil && !isLoading && !isUploading }
 
     /// Medido en el teclado: entre 2,5 y 3 s por frame.
     var estimatedSeconds: Int { (preview?.animation.frames.count ?? 0) * 27 / 10 + 1 }
@@ -49,7 +68,8 @@ final class AppModel: ObservableObject {
     // KeyboardLink usa el run loop del hilo que lo crea: cada operación lo crea, usa y libera dentro de un bloque.
     private let keyboardQueue = DispatchQueue(label: "k708.keyboard", qos: .userInitiated)
     private var loadTask: Task<Void, Never>?
-    private var name = ""
+    private var file: (url: URL, name: String)?
+    private let hardware: Hardware
     private var applyingItem = false
     /// Evita que el Mac se duerma durante la subida.
     private var activity: NSObjectProtocol?
@@ -57,7 +77,8 @@ final class AppModel: ObservableObject {
     nonisolated static let supportFolder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("K708", isDirectory: true)
 
-    init(galleryFolder: URL = supportFolder.appendingPathComponent("Galeria", isDirectory: true)) {
+    init(galleryFolder: URL = supportFolder.appendingPathComponent("Galeria", isDirectory: true), hardware: Hardware = Hardware()) {
+        self.hardware = hardware
         gallery = Gallery(folder: galleryFolder)
     }
 
@@ -65,13 +86,17 @@ final class AppModel: ObservableObject {
 
     func refresh() {
         guard !isUploading else { return }
-        guard KeyboardLink.isConnected else { keyboard = .disconnected; return }
-        guard KeyboardLink.hasPermission else { keyboard = .needsPermission; return }
+        let readState = hardware.state
         keyboardQueue.async {
-            let state: Keyboard
-            do { state = .ready(battery: Int(try KeyboardLink().read(.battery)[0])) } catch { state = .failed("\(error)") }
+            let state = readState()
             DispatchQueue.main.async { if !self.isUploading { self.keyboard = state } }
         }
+    }
+
+    private nonisolated static func readState() -> Keyboard {
+        guard KeyboardLink.isConnected else { return .disconnected }
+        guard KeyboardLink.hasPermission else { return .needsPermission }
+        do { return .ready(battery: Int(try KeyboardLink().read(.battery)[0])) } catch { return .failed("\(error)") }
     }
 
     func requestPermission() {
@@ -82,10 +107,9 @@ final class AppModel: ObservableObject {
 
     // MARK: Imagen
 
-    func open(_ url: URL) {
+    func open(_ url: URL, name: String? = nil) {
         guard !isUploading else { return }
-        fileURL = url
-        name = url.deletingPathExtension().lastPathComponent
+        file = (url, name ?? url.deletingPathExtension().lastPathComponent)
         upload = .idle
         reload()
     }
@@ -100,14 +124,18 @@ final class AppModel: ObservableObject {
             Color(.sRGB, red: Double($0.red) / 255, green: Double($0.green) / 255, blue: Double($0.blue) / 255)
         }
         applyingItem = false
-        open(gallery.url(of: item))
-        name = item.name
+        open(gallery.url(of: item), name: item.name)
     }
 
     func saveToGallery() {
-        guard let url = fileURL, let preview else { return }
+        guard canSave, let preview else { return }
+        store(preview)
+    }
+
+    private func store(_ preview: Preview) {
+        let source = preview.source
         do {
-            try gallery.save(url, name: name, fit: fit, background: background.flatMap(Self.screenColour)?.hex,
+            try gallery.save(source.url, name: source.name, fit: source.fit, background: source.background?.hex,
                              thumbnail: preview.animation.frames[0])
             galleryError = nil
         } catch { galleryError = "No se pudo guardar en la galería: \(error.localizedDescription)" }
@@ -121,17 +149,19 @@ final class AppModel: ObservableObject {
     }
 
     private func reload() {
-        guard !applyingItem, let url = fileURL else { return }
-        let fit = fit, colour = background.flatMap(Self.screenColour)
+        guard !applyingItem, let file else { return }
+        let source = Source(url: file.url, name: file.name, fit: fit, background: background.flatMap(Self.screenColour))
         loadTask?.cancel()
+        isLoading = true
         loadTask = Task {
             let result = await Task.detached(priority: .userInitiated) { () -> Result<Preview, Error> in
                 Result {
-                    let animation = try ScreenAnimation(contentsOf: url, fit: fit, background: colour)
-                    return Preview(animation: animation, images: try animation.asDisplayed().frames.map { try $0.cgImage() })
+                    let animation = try ScreenAnimation(contentsOf: source.url, fit: source.fit, background: source.background)
+                    return Preview(source: source, animation: animation, images: try animation.asDisplayed().frames.map { try $0.cgImage() })
                 }
             }.value
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else { return }     // hay una carga más nueva, que sigue pendiente
+            isLoading = false
             switch result {
             case .success(let p): preview = p; loadError = nil
             case .failure(let e): preview = nil; loadError = "\(e)"
@@ -148,13 +178,14 @@ final class AppModel: ObservableObject {
     // MARK: Subida
 
     func startUpload() {
-        guard canUpload, let animation = preview?.animation else { return }
+        guard canUpload, let preview else { return }
+        let send = hardware.send
         upload = .running(done: 0, total: 1)
         activity = ProcessInfo.processInfo.beginActivity(
             options: [.userInitiated, .idleSystemSleepDisabled, .suddenTerminationDisabled], reason: "Subida al teclado")
         keyboardQueue.async {
             let result = Result {
-                try Self.send(animation) { done, total in
+                try send(preview.animation) { done, total in
                     DispatchQueue.main.async { if self.isUploading { self.upload = .running(done: done, total: total) } }
                 }
             }
@@ -164,7 +195,7 @@ final class AppModel: ObservableObject {
                 switch result {
                 case .success(let note):
                     self.upload = .finished(note: note)
-                    self.saveToGallery()
+                    self.store(preview)
                 case .failure(let error): self.upload = .failed("\(error)")
                 }
                 self.refresh()

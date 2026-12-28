@@ -37,7 +37,7 @@ struct ContentView: View {
         ZStack {
             RoundedRectangle(cornerRadius: 10).fill(.black)
             if let preview = model.preview {
-                AnimatedPreview(preview: preview)
+                AnimatedPreview(preview: preview).opacity(model.isLoading ? 0.3 : 1)
             } else {
                 VStack(spacing: 10) {
                     Image(systemName: "photo.on.rectangle.angled").font(.system(size: 36))
@@ -50,6 +50,7 @@ struct ContentView: View {
                 .foregroundStyle(.white.opacity(0.85))
                 .padding()
             }
+            if model.isLoading { ProgressView().controlSize(.large).accessibilityLabel("Preparando la vista previa") }
         }
         .frame(width: 480, height: 270)
         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -82,7 +83,9 @@ struct ContentView: View {
                         .labelsHidden()
                 }
                 Spacer()
-                if let a = model.preview?.animation {
+                if model.isLoading {
+                    Text("Preparando…").foregroundStyle(.secondary)
+                } else if let a = model.preview?.animation {
                     Text(a.frames.count == 1 ? "Imagen fija"
                         : "\(a.frames.count) frames · \(a.interval) ms · \(duration(model.estimatedSeconds)) de subida")
                         .foregroundStyle(.secondary)
@@ -113,7 +116,7 @@ struct ContentView: View {
             if model.preview != nil {
                 Button { model.saveToGallery() } label: { Image(systemName: "square.and.arrow.down") }
                     .help("Guardar en la galería sin subir").accessibilityLabel("Guardar en la galería")
-                    .disabled(model.isUploading)
+                    .disabled(!model.canSave)
                 Button("Elegir otro…") { choosingFile = true }.disabled(model.isUploading)
             }
             Button("Subir al teclado…") { confirming = true }
