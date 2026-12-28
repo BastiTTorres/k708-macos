@@ -17,8 +17,8 @@ docs are in Spanish.*
 > **Proyecto experimental y no oficial, sin relación con Redragon. Úsalo bajo tu responsabilidad.**
 
 - **La imagen que hay en el teclado se pierde** al subir otra. No se conoce forma de leerla ni de respaldarla.
-- Solo se ha probado en **un teclado**, con firmware 1.03 y por cable. Lo más largo comprobado son 36 frames; la app
-  admite hasta 59.
+- Solo se ha probado en **un teclado**, con firmware 1.03 y por cable. Se han comprobado GIF de hasta 59 frames,
+  el máximo que admite la app.
 - Subir una imagen también cambia los ajustes de pantalla y **pone en hora el reloj del teclado**.
 - Se guarda una copia de los ajustes, pero **el programa no puede restaurarla**: sirve solo como registro.
 - Una subida interrumpida puede dejar la pantalla a medias. No desconectes el cable mientras dura.
@@ -52,8 +52,10 @@ open build/K708.app
 ### Primer uso
 
 Conecta el teclado con su cable y pon el selector 2.4G/OFF/BT en OFF. La app pedirá **Monitorización de entrada**:
-actívala y vuelve a abrirla. La firma es local, así que macOS puede volver a pedir el permiso con cada versión o cada
-vez que recompiles.
+actívala y vuelve a abrirla.
+
+Al actualizar o recompilar, el permiso anterior deja de valer aunque **K708 siga activada en la lista**, porque la firma
+es local. Quítala con **−**, pulsa «Dar permiso…» en la app, actívala y vuelve a abrirla.
 
 Después de subir una imagen, elige la vista de imagen en el teclado con la perilla si sigue mostrando el reloj.
 
@@ -106,12 +108,11 @@ El protocolo, las pruebas y lo que sigue sin saberse están en
 ## Limitaciones actuales
 
 - Solo funciona por cable y con el modelo `320f:511b`, no con el receptor 2.4G ni por Bluetooth.
-- Hasta 59 frames, con 36 como máximo comprobado. Si el GIF tiene más, se toma una muestra uniforme.
+- Hasta 59 frames. Si el GIF tiene más, se toma una muestra uniforme.
 - Un solo intervalo para toda la animación, y GIF de hasta 4096 × 4096.
 - Los `.webp` animados se ven como imagen fija.
 - No se puede leer la imagen del teclado ni restaurar los ajustes desde una copia.
 - El día de la semana del reloj no está comprobado en domingo.
-- La versión 0.2.0 se probó en el teclado desde la terminal; la app usa el mismo código de subida.
 - El binario no está notarizado y es solo para Apple Silicon. En Intel no se ha probado compilarla.
 
 ## Licencia y créditos

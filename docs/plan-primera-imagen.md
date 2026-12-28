@@ -106,8 +106,15 @@ volvió a leerse como `00`. **Confirmado a la vista:** se mueve bien. Registro e
 y la espera máxima es de 30 s. Registro en `capturas/subida-clawd-2026-12-28.log`.
 
 **Prueba de la versión 0.2.0, el mismo día** (el mismo GIF, desde la terminal): 42.136 paquetes con respuesta válida en
-96,2 s, todos con el eco correcto, y ajustes finales esperados. `23` tardó 6,7 s. Es una comprobación por protocolo;
-no se anotó una revisión visual. Registro en `capturas/subida-v0.2.0-2026-12-28.log`.
+96,2 s, todos con el eco correcto, y ajustes finales esperados. `23` tardó 6,7 s. **Confirmado a la vista:** el GIF se
+ve bien. Registro en `capturas/subida-v0.2.0-2026-12-28.log`.
+
+**Subida desde la app publicada, el mismo día** (0.2.0, descargada de la release): 36 frames y 101 ms, con el reloj del
+teclado en la hora de la subida. El usuario confirmó que funcionó. Antes ya se había subido un GIF con una compilación
+anterior de la app.
+
+**59 frames desde la app 0.2.0, el mismo día** (68 ms por frame): la app terminó con «Listo» y el usuario confirmó que se
+ve bien. Tardó unos 3 minutos según las horas de la copia y de la galería, algo más de lo estimado; causa sin investigar.
 
 p[33] no siempre se lee como `00`: después de elegir la vista del GIF en el teclado, p[33] y p[48] pasaron
 a `02` por sí solos, y esta vez p[33] se conservó tras la subida. Hipótesis: reflejan la vista activa. El paquete de
